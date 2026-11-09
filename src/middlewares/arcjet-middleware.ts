@@ -22,6 +22,10 @@ export const arcjetMiddleware = async (
     throw new AppError(403, "No bots allowed");
   }
 
+  if (decision.isDenied() && !decision.reason.isBot()) {
+    throw new AppError(403, "Forbidden");
+  }
+
   if (process.env.NODE_ENV === "production") {
     if (decision.ip.isHosting()) {
       throw new AppError(403, "Forbidden");
