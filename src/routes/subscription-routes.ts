@@ -1,14 +1,15 @@
-import express, { type Request, type Response } from "express";
+import express from "express";
 import {
   createSub,
+  getUserSubs,
   getAllSubs,
   getSubById,
   updateSub,
   deleteSub,
-  getUserSubs,
   cancelSub,
 } from "../controllers/subscription.controller.js";
-import { authorize } from "../middlewares/auth-middleware.js";
+import { authenticate } from "../middlewares/auth-middleware.js";
+import { protect } from "../middlewares/RBA.js";
 import { validate } from "../middlewares/validate.js";
 import {
   createSubscriptionSchema,
@@ -16,23 +17,29 @@ import {
 } from "../schemas/subscription.schema.js";
 
 const subscriptionRouter = express.Router();
-subscriptionRouter.use(authorize);
 
-subscriptionRouter.get("/", getAllSubs);
-subscriptionRouter.post("/", validate(createSubscriptionSchema), createSub);
+subscriptionRouter.use(authenticate)
 
-subscriptionRouter.get("/upcoming-renewals", (req: Request, res: Response) => {
-  res.send("get upcoming subscriptions");
-});
+subscriptionRouter.get("/admin/all", protect("ADMIN"), getAllSubs);
+
+subscriptionRouter.get("/my", getUserSubs);
+
+subscriptionRouter.post(
+  "/",
+  validate({ body: createSubscriptionSchema }),
+  createSub,
+);
 
 subscriptionRouter.get("/:id", getSubById);
+
 subscriptionRouter.patch(
   "/:id",
-  validate(updateSubscriptionSchema),
+  validate({ body: updateSubscriptionSchema }),
   updateSub,
 );
+
 subscriptionRouter.delete("/:id", deleteSub);
-subscriptionRouter.get("/user/:id", getUserSubs);
+
 subscriptionRouter.patch("/:id/cancel", cancelSub);
 
 export default subscriptionRouter;

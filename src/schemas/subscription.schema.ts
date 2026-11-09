@@ -22,12 +22,12 @@ export const createSubscriptionSchema = z.object({
         error: `PaymentMethod must be one of: ${Object.values(PaymentMethod).join(", ")}`,
     }),
     startDate: z.coerce.date({ error: "startDate must be a valid date" }),
-});
+}).strict();
 
 // All fields optional for PATCH (startDate is not updatable) – at least one required
 export const updateSubscriptionSchema = createSubscriptionSchema
     .omit({ startDate: true })
-    .partial()
+    .partial().strict()
     .refine((data) => Object.keys(data).length > 0, {
         message: "At least one field must be provided to update",
     });

@@ -40,8 +40,15 @@ const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, (char) => ENTITIES[char]!);
 
 export const generateEmailTemplate = (data: RenewalEmailParams): string => {
+
   const formattedDate = formatRenewalDate(data.renewalDate);
   const formattedPrice = formatPrice(data.price);
+
+  const safeUserName = escapeHtml(data.userName);
+  const safeSubscriptionName = escapeHtml(data.subscriptionName);
+  const safePlanName = escapeHtml(data.planName);
+  const safePaymentMethod = escapeHtml(data.paymentMethod);
+
 
   return `
 <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 0; background-color: #f4f7fa;">
@@ -53,24 +60,24 @@ export const generateEmailTemplate = (data: RenewalEmailParams): string => {
         </tr>
         <tr>
             <td style="padding: 40px 30px;">                
-                <p style="font-size: 16px; margin-bottom: 25px;">Hello <strong style="color: #4a90e2;">${data.userName}</strong>,</p>
+                <p style="font-size: 16px; margin-bottom: 25px;">Hello <strong style="color: #4a90e2;">${safeUserName}</strong>,</p>
                 
-                <p style="font-size: 16px; margin-bottom: 25px;">Your <strong>${data.subscriptionName}</strong> subscription is set to renew on <strong style="color: #4a90e2;">${data.renewalDate}</strong> (${data.daysLeft} days from today).</p>
+                <p style="font-size: 16px; margin-bottom: 25px;">Your <strong>${safeSubscriptionName}</strong> subscription is set to renew on <strong style="color: #4a90e2;">${formattedDate}</strong> (${data.daysLeft} days from today).</p>
                 
                 <table cellpadding="15" cellspacing="0" border="0" width="100%" style="background-color: #f0f7ff; border-radius: 10px; margin-bottom: 25px;">
                     <tr>
                         <td style="font-size: 16px; border-bottom: 1px solid #d0e3ff;">
-                            <strong>Plan:</strong> ${data.planName}
+                            <strong>Plan:</strong> ${safePlanName}
                         </td>
                     </tr>
                     <tr>
                         <td style="font-size: 16px; border-bottom: 1px solid #d0e3ff;">
-                            <strong>Price:</strong> ${data.price}
+                            <strong>Price:</strong> ${formattedPrice}
                         </td>
                     </tr>
                     <tr>
                         <td style="font-size: 16px;">
-                            <strong>Payment Method:</strong> ${data.paymentMethod}
+                            <strong>Payment Method:</strong> ${safePaymentMethod}
                         </td>
                     </tr>
                 </table>
