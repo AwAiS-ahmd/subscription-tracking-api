@@ -15,6 +15,6 @@ export const signInSchema = z.object({
     password: z.string().min(1, "Password is required"),
 });
 
-// Types inferred from schemas – no separate DTOs needed
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;

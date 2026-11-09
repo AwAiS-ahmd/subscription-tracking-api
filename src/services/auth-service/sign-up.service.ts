@@ -3,9 +3,10 @@ import bcrypt from "bcrypt";
 import type { SignUpInput } from "../../schemas/auth.schema.js";
 import AppError from "../../utils/AppError.util.js";
 import jwt from "jsonwebtoken";
+import { issueRefreshToken, type TokenMeta } from "../../utils/issue-refreshToken.js";
+import { env } from "../../config/env.js"
 
-
-const signUpService = async (userData: SignUpInput) => {
+const signUpService = async (userData: SignUpInput, meta: TokenMeta) => {
   const existingUser = await prisma.user.findUnique({
     where: { email: userData.email },
   });
@@ -34,12 +35,14 @@ const signUpService = async (userData: SignUpInput) => {
 
   const accessToken = jwt.sign(
     { id: user.id, role: user.role },
-    process.env.JWT_SECRET!,
-    { expiresIn: process.env.EXPIRES_IN as unknown as number },
+    env.JWT_SECRET,
+    { expiresIn: env.EXPIRES_IN as unknown as number },
   );
+  const refreshToken = await issueRefreshToken(user.id, meta)
 
 
-  return { user, accessToken };
+
+  return { user, accessToken, refreshToken };
 };
 
 export default signUpService;
