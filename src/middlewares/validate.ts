@@ -1,26 +1,38 @@
 import type { Request, Response, NextFunction } from "express";
-import { type ZodTypeAny } from "zod";
+import { z } from "zod";
 
-type RequestTarget = "body" | "params" | "query";
+type RequestSchemas = {
+  body?: z.ZodType;
+  params?: z.ZodType;
+  query?: z.ZodType;
+  headers?: z.ZodType;
+};
 
-/**
- * Validate middleware factory.
- *
- * Usage:
- *   router.post("/", validate(signUpSchema), controller)
- *   router.patch("/:id", validate(updateSchema, "body"), controller)
- *   router.get("/:id", validate(idSchema, "params"), controller)
- */
 export const validate =
-    (schema: ZodTypeAny, target: RequestTarget = "body") =>
-        (req: Request, _res: Response, next: NextFunction) => {
-            const result = schema.safeParse(req[target]);
+  (schemas: RequestSchemas) =>
+  (req: Request, res: Response, next: NextFunction) => {
+    for (const key of ["body", "params", "query", "headers"] as const) {
+      const schema = schemas[key];
 
-            if (!result.success) {
-                return next(result.error);
-            }
+      if (!schema) continue;
 
-            // Assign parsed (and coerced) data back so controllers receive clean values
-            (req as unknown as Record<string, unknown>)[target] = result.data;
-            return next();
-        };
+      const result = schema.safeParse(req[key]);
+
+      if (!result.success) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ${key}`,
+          errors: result.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        });
+      }
+
+      (req as unknown as Record<string, unknown>)[key] = result.data;
+      res.locals.validated ??= {};
+      res.locals.validated[key] = result.data;
+    }
+
+    next();
+  };

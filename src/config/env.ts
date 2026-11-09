@@ -22,14 +22,8 @@ const envSchema = z.object({
   ARCJET_KEY: z.string().min(1, "ARCJET_KEY is required"),
 
   // Upstash QStash / Workflow
-  QSTASH_URL: z.string().optional(),
+  QSTASH_URL: z.url(),
   QSTASH_TOKEN: z.string().min(1, "QSTASH_TOKEN is required"),
-  QSTASH_CURRENT_SIGNING_KEY: z
-    .string()
-    .min(1, "QSTASH_CURRENT_SIGNING_KEY is required"),
-  QSTASH_NEXT_SIGNING_KEY: z
-    .string()
-    .min(1, "QSTASH_NEXT_SIGNING_KEY is required"),
 
   // Resend
   RESEND_KEY: z.string().min(1, "RESEND_KEY is required"),

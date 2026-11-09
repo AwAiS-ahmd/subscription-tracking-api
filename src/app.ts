@@ -5,22 +5,21 @@ import subscriptionRouter from "./routes/subscription-routes.js";
 import cookieParser from "cookie-parser";
 import AppError from "./utils/AppError.util.js";
 import { arcjetMiddleware } from "./middlewares/arcjet-middleware.js";
-import express, {
-  urlencoded,
-  type Express,
-  type Request,
-  type Response,
-} from "express";
+import express, { type Express } from "express";
 import errorHandler from "./middlewares/globalErrorHandler.middleware.js";
+import { strictAuthLimiter } from "./middlewares/strictAuthLimit.js";
+import helmet from "helmet";
 
 const app: Express = express();
 
+app.set("trust proxy", 1);
+app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(arcjetMiddleware);
 
-app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/auth", strictAuthLimiter, authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/subscriptions", subscriptionRouter);
 app.use("/api/v1/workflows", workflowRouter);
