@@ -11,7 +11,7 @@ import {
 } from "date-fns";
 import type { Frequency } from "../generated/prisma/client.js";
 
-const addPeriods = (start: Date, frequency: Frequency, count: number): Date => {
+export const addPeriods = (start: Date, frequency: Frequency, count: number): Date => {
   switch (frequency) {
     case "WEEKLY":
       return addDays(start, 7 * count);
@@ -26,7 +26,7 @@ const addPeriods = (start: Date, frequency: Frequency, count: number): Date => {
   }
 };
 
-const estimatePeriods = (
+ export const estimatePeriods = (
   start: Date,
   frequency: Frequency,
   from: Date,

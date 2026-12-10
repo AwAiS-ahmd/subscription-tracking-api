@@ -4,7 +4,7 @@ import type {
   CreateSubscriptionInput,
   UpdateSubscriptionInput,
 } from "../../schemas/subscription.schema.js";
-import { calculateNextRenewalDate } from "../../utils/date.util.js";
+import { calculateNextRenewalDate } from "../../utils/date.js";
 import AppError from "../../utils/AppError.util.js";
 
 // ─── Create ───────────────────────────────────────────────────

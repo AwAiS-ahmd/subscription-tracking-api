@@ -4,12 +4,17 @@
   "description": "",
   "main": "index.js",
   "type": "module",
+
   "scripts": {
-    "build": "npx tsc --watch",
+    "build": "tsc",
     "dev": "node --watch dist/server.js",
-    "migrate": "prisma migrate dev",
-    "studio": "prisma studio"
-  },
+    "start": "node dist/server.js",
+    "migrate": "prisma migrate deploy",
+    "studio": "prisma studio",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -22,7 +27,8 @@
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.0",
     "tsx": "^4.23.13",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
   },
   "dependencies": {
     "@arcjet/inspect": "^1.14.0",
