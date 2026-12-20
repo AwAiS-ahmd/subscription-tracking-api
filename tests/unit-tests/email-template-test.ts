@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import {
   generateEmailTemplate,
   emailTemplates,
@@ -20,6 +20,10 @@ const base: RenewalEmailParams = {
 };
 
 describe("generateEmailTemplate", () => {
+  beforeAll(() => {
+    generateEmailTemplate(base);
+  }, 30_000);
+
   it("renders the user name", () => {
     expect(generateEmailTemplate(base)).toContain("Alice");
   });
